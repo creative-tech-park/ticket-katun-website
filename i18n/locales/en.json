@@ -54,6 +54,7 @@
     }
   },
   "nav": {
+    "download_ticket": "Download Ticket",
     "events": "Events",
     "categories": "Categories",
     "cities": "Cities",

@@ -54,6 +54,7 @@
     }
   },
   "nav": {
+    "download_ticket": "টিকিট ডাউনলোড",
     "events": "ইভেন্ট",
     "categories": "ক্যাটাগরি",
     "cities": "শহর",

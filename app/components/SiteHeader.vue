@@ -43,7 +43,7 @@ const otherLocale = computed(() => (locale.value === 'bn' ? 'en' : 'bn'))
 
       <nav class="ml-auto hidden items-center gap-1 text-[15px] font-medium lg:flex" aria-label="Main" :class="dark ? 'text-white' : 'text-ink'">
         <NuxtLink :to="localePath('/events')" class="rounded-lg px-3 py-2" :class="dark ? 'hover:bg-white/10' : 'hover:bg-night/5'">{{ t('nav.events') }}</NuxtLink>
-        <NuxtLink :to="localePath('/verify-ticket-guide')" class="rounded-lg px-3 py-2" :class="dark ? 'hover:bg-white/10' : 'hover:bg-night/5'">{{ t('nav.verify') }}</NuxtLink>
+        <NuxtLink :to="localePath('/my-tickets')" class="rounded-lg px-3 py-2" :class="dark ? 'hover:bg-white/10' : 'hover:bg-night/5'">{{ t('nav.download_ticket') }}</NuxtLink>
         <NuxtLink :to="localePath('/sell-tickets')" class="rounded-lg px-3 py-2" :class="dark ? 'hover:bg-white/10' : 'hover:bg-night/5'">{{ t('nav.sell') }}</NuxtLink>
       </nav>
 

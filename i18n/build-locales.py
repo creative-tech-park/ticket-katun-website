@@ -50,6 +50,7 @@ T = {
   "nav.sell": ("Sell tickets", "টিকিট বিক্রি করুন"),
   "nav.my_tickets": ("My tickets", "আমার টিকিট"),
   "nav.verify": ("Verify a ticket", "টিকিট যাচাই"),
+  "nav.download_ticket": ("Download Ticket", "টিকিট ডাউনলোড"),
   "nav.login": ("Log in", "লগইন"),
   "nav.logout": ("Log out", "লগআউট"),
   "nav.organizer": ("Organizer panel", "আয়োজক প্যানেল"),
