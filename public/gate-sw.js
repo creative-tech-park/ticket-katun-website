@@ -1,6 +1,6 @@
 /* Minimal service worker for the gate PWA: caches the app shell only (spec §4).
    Scans always go to the network; v1 is online-only (spec §2). */
-const CACHE = 'tk-gate-shell-v1'
+const CACHE = 'tk-gate-shell-v2'
 const SHELL = ['/gate', '/manifest.webmanifest', '/icons/favicon.svg']
 
 self.addEventListener('install', (e) => {

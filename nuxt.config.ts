@@ -81,7 +81,7 @@ export default defineNuxtConfig({
         { name: 'format-detection', content: 'telephone=no' },
       ],
       link: [
-        // Favicons from the logo pack (App_Icon).
+        // Favicons from the logo pack (All Formats of logo Tiket Katun).
         { rel: 'icon', type: 'image/svg+xml', href: '/icons/favicon.svg' },
         { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/icons/icon-32.png' },
         { rel: 'apple-touch-icon', sizes: '180x180', href: '/icons/icon-180.png' },
