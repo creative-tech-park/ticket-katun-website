@@ -6,8 +6,9 @@ const { t, locale } = useI18n()
 const { tx } = useLocaleText()
 const localePath = useLocalePath()
 const event = useRequestEvent()
-// SSR: pass the visitor's IP on so per-IP rate limits apply to them, not to the Nuxt server.
-const fwd = useRequestHeaders(['x-forwarded-for', 'cf-connecting-ip'])
+// SSR: pass the visitor's IP on so per-IP rate limits apply to them, not to the Nuxt server. The browser
+// name is stored only as a hash, to tell one phone from many on the organizer's Scan alerts.
+const fwd = useRequestHeaders(['x-forwarded-for', 'cf-connecting-ip', 'user-agent'])
 const { data, error } = await useAsyncData<{ data: VerifyData }>('verify-' + props.kind + props.token.slice(0, 24),
   () => api('/public/verify' + (props.kind === 'v' ? '-v/' : '/') + encodeURIComponent(props.token), { headers: fwd }))
 if (error.value && import.meta.server && event) setResponseStatus(event, 404)
@@ -16,7 +17,7 @@ const v = computed(() => data.value?.data)
 const look = computed(() => ({
   active: { cls: 'bg-verify text-white', icon: 'check', title: t('verify.active'), text: t('verify.active_text') },
   used: { cls: 'bg-bad text-white', icon: 'x', title: t('verify.used'), text: t('verify.used_text', { when: formatEventDate(v.value?.used_at, locale.value), gate: v.value?.used_gate || '—' }) },
-  inactive: { cls: 'bg-warn text-white', icon: 'alert', title: t('verify.inactive'), text: t('verify.inactive_text') },
+  inactive: { cls: 'bg-warn text-white', icon: 'alert', title: t('verify.inactive'), text: t(v.value?.invitation ? 'verify.inactive_invitation' : 'verify.inactive_text') },
   void: { cls: 'bg-ink text-white', icon: 'x', title: t('verify.void'), text: t('verify.void_text') },
   suspended: { cls: 'bg-bad text-white', icon: 'ban', title: t('verify.suspended'), text: t('verify.suspended_text') },
 }[v.value?.status || 'void']))
@@ -51,7 +52,7 @@ const look = computed(() => ({
         </dl>
       </div>
       <ul class="mt-4 space-y-2 rounded-2xl bg-surface p-5 text-[15px]">
-        <li>{{ t('verify.tip_buying', { serial: v.serial_label.split('/')[0] }) }}</li>
+        <li v-if="!v.invitation">{{ t('verify.tip_buying', { serial: v.serial_label.split('/')[0] }) }}</li>
         <li>{{ t('verify.tip_private') }}</li>
         <li>{{ t('verify.tip_after') }}</li>
       </ul>

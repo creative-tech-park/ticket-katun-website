@@ -54,13 +54,13 @@
     }
   },
   "nav": {
-    "download_ticket": "Download Ticket",
     "events": "Events",
     "categories": "Categories",
     "cities": "Cities",
     "sell": "Sell tickets",
     "my_tickets": "My tickets",
     "verify": "Verify a ticket",
+    "download_ticket": "Download Ticket",
     "login": "Log in",
     "logout": "Log out",
     "organizer": "Organizer panel",
@@ -294,7 +294,8 @@
     "tip_after": "After you enter the event, this page will show 'Already used'.",
     "see_event": "See event page",
     "suspended": "Suspended",
-    "suspended_text": "The organizer has blocked this ticket. Do not buy or accept it. Contact the organizer helpline."
+    "suspended_text": "The organizer has blocked this ticket. Do not buy or accept it. Contact the organizer helpline.",
+    "inactive_invitation": "This invitation is not active yet. Accept it only when this page says ACTIVATED."
   },
   "auth": {
     "login_title": "Log in or sign up",
@@ -468,7 +469,9 @@
     "hidden_match": "Phone matches",
     "hidden_nomatch": "Does NOT match",
     "sold_by_phone": "Sold by {name}, {phone}",
-    "watch_title": "Organizer note"
+    "watch_title": "Organizer note",
+    "invitation_note": "Invitation: free. Do not take any money.",
+    "activate_invitation": "Activate invitation"
   },
   "org": {
     "dashboard": "Dashboard",
@@ -497,7 +500,8 @@
       "live": "Live check-in",
       "orders": "Orders",
       "reports": "Reports",
-      "promos": "Promo codes"
+      "promos": "Promo codes",
+      "scans": "Scan alerts"
     },
     "submit": "Submit for review / publish",
     "view_public": "View public page",
@@ -815,7 +819,18 @@
       "waiting": "Requested, waiting for approval"
     },
     "offline_collected": "Printed tickets: {amount} collected",
-    "offline_due": "{amount} still due"
+    "offline_due": "{amount} still due",
+    "price_display": {
+      "label": "Price on the printed ticket",
+      "show": "Show the price",
+      "show_hint": "The ticket prints its price, as usual.",
+      "hide": "Hide the price",
+      "hide_hint": "Only the price is left out of the PDF. Sales and accounts stay the same.",
+      "invitation": "Invitation",
+      "invitation_hint": "Prints INVITATION instead of a price. Always free, printed only, never on the website.",
+      "reprint": "The printable PDFs of this ticket type will be made again. Serials and QR codes stay the same, so tickets already printed keep working.",
+      "to_free": "The price of this ticket type becomes ৳0. Money already recorded for sold tickets does not change."
+    }
   },
   "admin": {
     "nav": {
@@ -1321,5 +1336,49 @@
   },
   "live": {
     "open_on_board": "Open ticket"
+  },
+  "scans": {
+    "title": "Tickets scanned again and again",
+    "help": "Every time someone scans a ticket's QR with any phone camera and opens the link, it is counted. Tickets with {n} or more scans are listed, most scanned first. Many scans are not proof of fraud: a guest may check their own ticket a few times.",
+    "empty": "No ticket has been scanned {n} times or more.",
+    "refresh": "Refresh",
+    "ticket": "Ticket",
+    "customer": "Customer",
+    "scans": "Scans",
+    "sources": "Scanned from",
+    "networks": "Networks: {n}",
+    "devices": "Kinds of phone: {n}",
+    "old": "{n} with the old QR",
+    "at_gate": "At the gate",
+    "last": "Last scan",
+    "suspicious": "Suspicious",
+    "seller": "Seller: {name}",
+    "order": "Order {code}",
+    "watch": "Watch",
+    "new_qr": "New QR",
+    "reviewed": "Reviewed",
+    "reviewed_ok": "Ticket No. {n} is off the list. It comes back after {min} new scans.",
+    "new_qr_help": "The old QR and code stop working at once. Print the new ticket and give it to the real owner. For an online ticket, ask the customer to download it again.",
+    "new_qr_ok": "New QR made for ticket No. {n}. The scan count starts again.",
+    "open_pdf": "Open the new ticket (PDF)",
+    "dash": "{n} tickets scanned again and again",
+    "pick_event": "Choose an event to see its tickets.",
+    "none": "No event has tickets scanned again and again."
+  },
+  "alert_type": {
+    "repeat_scans": "Scanned again at the gate",
+    "invalid_scans": "Invalid tickets at the gate",
+    "login_lockout": "Login locked"
+  },
+  "terms_role": {
+    "title": "Who is responsible for the event",
+    "p1": "TicketKatun is a technology platform. We provide ticketing software and online ticket selling for organizers. We do not organize, host, sponsor or control the events listed here.",
+    "p2": "The organizer named on the event page is responsible for the event, including:",
+    "l1": "permission from the police, administration and every other authority",
+    "l2": "the venue, safety, security, crowd control and entry",
+    "l3": "the programme, artists, date, time and any change, delay or cancellation",
+    "l4": "obeying the law, and any injury, loss or damage at the event",
+    "p3": "As far as the law allows, TicketKatun is not liable for what the organizer or anyone at the event does or fails to do. We remain responsible for our own service: selling the ticket correctly and handling your payment.",
+    "p4": "Refunds follow our refund policy."
   }
 }

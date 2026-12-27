@@ -62,9 +62,10 @@ export interface EventDetail extends EventCardData {
 }
 
 export interface VerifyData {
-  status: 'active' | 'used' | 'inactive' | 'void'
+  status: 'active' | 'used' | 'inactive' | 'void' | 'suspended'
   serial_label: string
   ticket_type: { name_bn: string; name_en: string }
+  invitation?: boolean
   used_at: string | null
   used_gate: string | null
   sold_via: { type: 'online' | 'seller' | 'organizer'; name?: string | null; phone?: string | null } | null

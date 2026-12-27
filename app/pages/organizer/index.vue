@@ -1,6 +1,6 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'panel', middleware: 'organizer' })
-const { t, locale } = useI18n()
+const { t, te, locale } = useI18n()
 const { tx } = useLocaleText()
 const localePath = useLocalePath()
 const { user, isOwner } = useAuth()
@@ -46,11 +46,15 @@ onMounted(load)
       <section class="rounded-xl border border-line bg-white p-4">
         <h2 class="font-semibold">{{ t('org.alerts') }}</h2>
         <ul class="mt-2 divide-y divide-line">
+          <li v-for="s in data.scan_alerts" :key="s.event_id" class="flex items-start justify-between gap-3 py-2">
+            <div><UiBadge tone="orange">{{ t('org.tab.scans') }}</UiBadge><p class="mt-1 text-sm">{{ tx(s, 'title') }}: {{ t('scans.dash', { n: s.tickets }) }}</p></div>
+            <UiButton size="sm" variant="secondary" :to="{ path: localePath('/organizer/events/' + s.event_id), query: { tab: 'scans' } }">{{ t('common.view_all') }}</UiButton>
+          </li>
           <li v-for="f in data.alerts" :key="f.id" class="flex items-start justify-between gap-3 py-2">
-            <div><UiBadge tone="red">{{ f.type }}</UiBadge><p class="mt-1 text-sm">{{ f.message }}</p></div>
+            <div><UiBadge tone="red">{{ te('alert_type.' + f.type) ? t('alert_type.' + f.type) : f.type }}</UiBadge><p class="mt-1 text-sm">{{ f.message }}</p></div>
             <UiButton size="sm" variant="secondary" @click="resolve(f.id)">{{ t('org.resolve') }}</UiButton>
           </li>
-          <li v-if="!data.alerts.length" class="py-2 text-muted">{{ t('org.no_alerts') }}</li>
+          <li v-if="!data.alerts.length && !data.scan_alerts?.length" class="py-2 text-muted">{{ t('org.no_alerts') }}</li>
         </ul>
       </section>
     </div>

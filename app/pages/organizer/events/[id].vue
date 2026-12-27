@@ -8,7 +8,7 @@ const { tx } = useLocaleText()
 const localePath = useLocalePath()
 const event = ref<any>(null)
 const err = ref('')
-const tabs = ['details', 'tickets', 'generate', 'manage', 'staff', 'live', 'orders', 'reports', 'promos'] as const
+const tabs = ['details', 'tickets', 'generate', 'manage', 'staff', 'live', 'scans', 'orders', 'reports', 'promos'] as const
 type Tab = (typeof tabs)[number]
 const tab = computed<Tab>({
   get: () => (tabs.includes(route.query.tab as Tab) ? (route.query.tab as Tab) : 'details'),
@@ -92,6 +92,7 @@ async function uploadImage(kind: 'cover' | 'og' | 'gallery', ev: Event) {
         <OrgManage v-else-if="tab === 'manage'" :event="event" @changed="load" />
         <OrgStaff v-else-if="tab === 'staff'" :event="event" @changed="load" />
         <OrgLive v-else-if="tab === 'live'" :event="event" />
+        <TicketScanAlerts v-else-if="tab === 'scans'" :event-id="event.id" />
         <OrgOrders v-else-if="tab === 'orders'" :event="event" />
         <OrgReports v-else-if="tab === 'reports'" :event="event" />
         <OrgPromos v-else-if="tab === 'promos'" :event="event" />

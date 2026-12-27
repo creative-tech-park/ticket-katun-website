@@ -373,7 +373,9 @@ def _customer_words(vals):
     en, bn = vals
     for w, r in (("Buyers", "Customers"), ("buyers", "customers"), ("Buyer", "Customer"), ("buyer", "customer")):
         en = _re.sub(r"\b" + w + r"\b", r, en)
-    bn = bn.replace("ক্রেতার", "কাস্টমারের").replace("ক্রেতা", "কাস্টমার")
+    # Not inside "বিক্রেতা" (seller), which contains the same letters.
+    bn = _re.sub("(?<!বি)ক্রেতার", "কাস্টমারের", bn)
+    bn = _re.sub("(?<!বি)ক্রেতা", "কাস্টমার", bn)
     return (en, bn)
 T = {k: _customer_words(v) for k, v in T.items()}
 

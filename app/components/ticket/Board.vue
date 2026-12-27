@@ -85,7 +85,7 @@ async function act(path: string, body: Record<string, any>, done: string, confir
 const issue = reactive({ payment_status: 'paid', note: '', customer_name: '', customer_phone: '', customer_email: '', seller_phone: '', sale_method: 'cash', amount: '' })
 const issueReady = computed(() => issue.note.trim().length >= 5 && (issue.customer_phone || issue.seller_phone))
 function startIssue() {
-  Object.assign(issue, { payment_status: 'paid', note: '', customer_name: sel.value.holder_name || '', customer_phone: '', customer_email: '', seller_phone: '', sale_method: 'cash', amount: '' })
+  Object.assign(issue, { payment_status: sel.value.invitation ? 'complimentary' : 'paid', note: '', customer_name: sel.value.holder_name || '', customer_phone: '', customer_email: '', seller_phone: '', sale_method: 'cash', amount: '' })
   pane.value = 'issue'
 }
 const doIssue = () => act('issue', {
@@ -174,7 +174,7 @@ const doWatch = (clear = false) => act('watch', { note: clear ? null : watchNote
         <div class="flex flex-wrap items-center gap-2">
           <span class="rounded-full px-2.5 py-0.5 text-xs font-bold ring-1" :class="statusTone[sel.status]">{{ statusLabel(sel.status) }}</span>
           <span class="text-sm font-semibold">{{ tx(sel.ticket_type, 'name') }}</span>
-          <span class="text-sm text-muted">{{ t('board.' + sel.channel) }} · {{ sel.price.formatted }}</span>
+          <span class="text-sm text-muted">{{ t('board.' + sel.channel) }}, {{ sel.invitation ? t('org.price_display.invitation') : sel.price.formatted }}</span>
         </div>
         <dl class="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
           <div><dt class="text-xs text-muted">{{ t('board.customer') }}</dt><dd class="font-semibold">{{ sel.holder_name || '—' }}<span class="tabular block font-normal">{{ sel.holder_phone_masked }}</span><span class="block break-all text-xs font-normal text-muted">{{ sel.holder_email_masked }}</span></dd></div>
@@ -201,7 +201,8 @@ const doWatch = (clear = false) => act('watch', { note: clear ? null : watchNote
         <!-- Issue -->
         <form v-if="pane === 'issue'" class="grid gap-3 border-t border-line pt-4 sm:grid-cols-2" @submit.prevent="doIssue">
           <p class="text-sm text-muted sm:col-span-2">{{ t('board.issue_help') }}</p>
-          <UiField v-slot="{ id }" :label="t('board.payment')">
+          <p v-if="sel.invitation" class="rounded-xl bg-paper px-3 py-2 text-sm font-semibold sm:col-span-2">{{ t('gate.invitation_note') }}</p>
+          <UiField v-else v-slot="{ id }" :label="t('board.payment')">
             <select :id="id" v-model="issue.payment_status" class="field-input"><option v-for="p in ['paid', 'complimentary', 'unpaid']" :key="p" :value="p">{{ t('board.pay.' + p) }}</option></select>
           </UiField>
           <UiField v-if="issue.payment_status !== 'complimentary'" v-slot="{ id }" :label="t('gate.sale_method')">

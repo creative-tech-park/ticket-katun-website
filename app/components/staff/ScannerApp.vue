@@ -208,6 +208,7 @@ async function submit(payload: Record<string, any>) {
         sell.ticket = r.ticket
         sell.amount = r.price / 100
         sell.allowDiscount = r.allow_discount
+        sell.invitation = !!r.invitation
       }
       show(r)
     }
@@ -243,13 +244,13 @@ async function submitManual() {
 }
 
 // ---- seller -----------------------------------------------------------------------------
-const sell = reactive<{ ticket: any; phone: string; name: string; method: string; amount: number; allowDiscount: boolean }>({ ticket: null, phone: '', name: '', method: 'cash', amount: 0, allowDiscount: false })
+const sell = reactive<{ ticket: any; phone: string; name: string; method: string; amount: number; allowDiscount: boolean; invitation: boolean }>({ ticket: null, phone: '', name: '', method: 'cash', amount: 0, allowDiscount: false, invitation: false })
 const phoneError = computed(() => (sell.phone && !isValidBdPhone(sell.phone) ? t('checkout.phone_invalid') : ''))
 async function activate() {
   if (phoneError.value || !sell.phone) return
   busy.value = true
   try {
-    const r = await call('/seller/activate', { ticket_id: sell.ticket.id, buyer_phone: sell.phone || null, buyer_name: sell.name || null, sale_method: sell.method, amount_paisa: Math.round(sell.amount * 100) })
+    const r = await call('/seller/activate', { ticket_id: sell.ticket.id, buyer_phone: sell.phone || null, buyer_name: sell.name || null, sale_method: sell.invitation ? 'other' : sell.method, amount_paisa: sell.invitation ? 0 : Math.round(sell.amount * 100) })
     sell.phone = ''
     sell.name = ''
     sell.ticket = null
@@ -386,9 +387,10 @@ const soldLine = computed(() => {
         <form v-if="sell.ticket && result.result === 'can_activate'" class="mt-4 space-y-3 rounded-2xl bg-white p-4 text-ink" @submit.prevent="activate">
           <UiField v-slot="{ id, describedby }" :label="t('gate.customer_phone')" :hint="t('gate.customer_phone_hint')" :error="phoneError"><input :id="id" v-model="sell.phone" type="tel" inputmode="numeric" class="field-input" required :aria-describedby="describedby" /></UiField>
           <UiField v-slot="{ id }" :label="t('gate.customer_name')" optional><input :id="id" v-model="sell.name" class="field-input" /></UiField>
-          <UiField v-slot="{ id }" :label="t('gate.sale_method')"><select :id="id" v-model="sell.method" class="field-input"><option v-for="m in ['cash', 'bkash', 'nagad', 'card', 'other']" :key="m" :value="m">{{ t('gate.method.' + m) }}</option></select></UiField>
-          <UiField v-slot="{ id }" :label="t('gate.amount')"><input :id="id" v-model.number="sell.amount" type="number" min="0" class="field-input" :readonly="!sell.allowDiscount" /></UiField>
-          <UiButton type="submit" size="lg" block :loading="busy" :disabled="!sell.phone || !!phoneError">{{ t('gate.activate') }}</UiButton>
+          <p v-if="sell.invitation" class="rounded-xl bg-verify-50 px-3 py-2 font-semibold text-verify">{{ t('gate.invitation_note') }}</p>
+          <UiField v-if="!sell.invitation" v-slot="{ id }" :label="t('gate.sale_method')"><select :id="id" v-model="sell.method" class="field-input"><option v-for="m in ['cash', 'bkash', 'nagad', 'card', 'other']" :key="m" :value="m">{{ t('gate.method.' + m) }}</option></select></UiField>
+          <UiField v-if="!sell.invitation" v-slot="{ id }" :label="t('gate.amount')"><input :id="id" v-model.number="sell.amount" type="number" min="0" class="field-input" :readonly="!sell.allowDiscount" /></UiField>
+          <UiButton type="submit" size="lg" block :loading="busy" :disabled="!sell.phone || !!phoneError">{{ t(sell.invitation ? 'gate.activate_invitation' : 'gate.activate') }}</UiButton>
         </form>
 
         <div class="mt-auto space-y-2 pt-4">

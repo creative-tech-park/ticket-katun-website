@@ -1,7 +1,7 @@
 import { createHmac } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import type { APIRequestContext, Page } from '@playwright/test'
+import type { APIRequestContext, Page, Response } from '@playwright/test'
 
 export const API = process.env.E2E_API_URL || 'http://localhost:8000'
 export const PASSWORD = 'Demo@12345!'
@@ -25,7 +25,11 @@ export async function hydrated(page: Page) {
 }
 
 /** Password + TOTP login on the organizer or admin portal (each reads only its own account table). */
-export async function loginWithPassword(page: Page, portalPath: string, login: string, landing: string) {
+export async function loginWithPassword(page: Page, portalPath: string, login: string, landing: string, retry = true) {
+  // All tests come from one IP, so the login limit (20 a minute) can be reached: wait for it like a person would.
+  let limited = 0
+  const watch = (r: Response) => { if (r.status() === 429 && r.url().includes('/auth/')) limited = Number(r.headers()['retry-after']) || 60 }
+  page.on('response', watch)
   await page.goto(portalPath)
   await hydrated(page)
   await page.getByLabel('Phone or e-mail').fill(login)
@@ -33,7 +37,15 @@ export async function loginWithPassword(page: Page, portalPath: string, login: s
   await page.getByRole('button', { name: 'Log in', exact: true }).click()
   // The portal submits on its own once 6 digits are typed.
   await page.getByLabel('Code from your authenticator app').fill(totp())
-  await page.waitForURL('**' + landing)
+  try {
+    await page.waitForURL('**' + landing, { timeout: retry ? 8000 : undefined })
+  } catch (e) {
+    if (!limited || !retry) throw e
+    await page.waitForTimeout((limited + 1) * 1000)
+    page.off('response', watch)
+    return loginWithPassword(page, portalPath, login, landing, false)
+  }
+  page.off('response', watch)
 }
 
 export const loginOwner = (page: Page) => loginWithPassword(page, '/organizer/login', 'owner@dhakalive.test', '/organizer')
@@ -75,4 +87,12 @@ export async function manualEntry(page: Page, serial: number | string, code: str
   await page.getByLabel('Serial number').fill(String(serial))
   await page.getByLabel(/Code under the QR/).fill(code)
   await page.getByRole('button', { name: 'Check' }).click()
+}
+
+/** "Confirm your password" appears only when the last confirmation is too old. */
+export async function confirmPassword(page: Page) {
+  const field = page.getByRole('dialog', { name: 'Confirm your password' }).getByLabel('Password')
+  try { await field.waitFor({ timeout: 3000 }) } catch { return }
+  await field.fill(PASSWORD)
+  await field.press('Enter')
 }
