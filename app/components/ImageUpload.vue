@@ -3,7 +3,7 @@
  * Pick an image → compressed to WebP in the browser (max 5 MB input) → uploaded to `endpoint`.
  * Emits the server's JSON answer. Preview shows the compressed result and its size.
  */
-const props = withDefaults(defineProps<{ endpoint: string; label: string; current?: string | null; maxSize?: number; round?: boolean; extra?: Record<string, string> }>(), { current: null, maxSize: 1600, round: false, extra: () => ({}) })
+const props = withDefaults(defineProps<{ endpoint: string; label: string; current?: string | null; maxSize?: number; round?: boolean; dark?: boolean; extra?: Record<string, string> }>(), { current: null, maxSize: 1600, round: false, dark: false, extra: () => ({}) })
 const emit = defineEmits<{ uploaded: [res: any] }>()
 const { t } = useI18n()
 const { withConfirm } = usePasswordConfirm()
@@ -42,7 +42,7 @@ onBeforeUnmount(() => { if (preview.value) URL.revokeObjectURL(preview.value) })
   <div>
     <p class="field-label">{{ label }}</p>
     <div class="flex items-center gap-4">
-      <div class="grid size-20 shrink-0 place-items-center overflow-hidden bg-paper ring-1 ring-line" :class="round ? 'rounded-full' : 'rounded-xl'">
+      <div class="grid size-20 shrink-0 place-items-center overflow-hidden ring-1 ring-line" :class="[round ? 'rounded-full' : 'rounded-xl', dark ? 'bg-night' : 'bg-paper']">
         <img v-if="preview || current" :src="preview || current!" alt="" class="h-full w-full object-contain" />
         <UiIcon v-else name="image" class="size-7 text-muted" />
       </div>

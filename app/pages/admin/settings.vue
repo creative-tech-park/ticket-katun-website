@@ -108,7 +108,20 @@ async function test(channel: 'email' | 'sms') {
       <section class="rounded-2xl bg-white p-6 ring-1 ring-line">
         <h2 class="font-semibold text-night">{{ t('admin.brand.logo_title') }}</h2>
         <p class="mt-1 text-sm text-muted">{{ t('admin.brand.logo_text') }}</p>
-        <ImageUpload class="mt-4" endpoint="/admin/branding/logo" :label="t('admin.brand.logo')" :current="form.logo" :max-size="800" @uploaded="(r) => { form.logo = r.logo; clearNuxtData('site-settings') }" />
+        <div class="mt-4 grid gap-6 md:grid-cols-2">
+          <div>
+            <ImageUpload endpoint="/admin/branding/logo/light" :label="t('admin.brand.logo_light')" :current="form.logo || '/brand/logo.svg'" :max-size="800" @uploaded="(r) => { form.logo = r.logo; clearNuxtData('site-settings') }" />
+            <p class="mt-2 text-xs text-muted">{{ t('admin.brand.logo_light_hint') }}</p>
+          </div>
+          <div>
+            <ImageUpload dark endpoint="/admin/branding/logo/dark" :label="t('admin.brand.logo_dark')" :current="form.logo_dark || '/brand/logo-reverse.svg'" :max-size="800" @uploaded="(r) => { form.logo_dark = r.logo; clearNuxtData('site-settings') }" />
+            <p class="mt-2 text-xs text-muted">{{ t('admin.brand.logo_dark_hint') }}</p>
+          </div>
+          <div>
+            <ImageUpload endpoint="/admin/branding/logo/pdf" :label="t('admin.brand.logo_pdf')" :current="form.logo_pdf || form.logo || '/brand/logo.svg'" :max-size="800" @uploaded="(r) => (form.logo_pdf = r.logo)" />
+            <p class="mt-2 text-xs text-muted">{{ t('admin.brand.logo_pdf_hint') }}</p>
+          </div>
+        </div>
       </section>
       <form class="grid gap-4 rounded-2xl bg-white p-6 ring-1 ring-line md:grid-cols-2" @submit.prevent="save(brandKeys)">
         <div class="md:col-span-2"><h2 class="font-semibold text-night">{{ t('admin.brand.contact_title') }}</h2><p class="mt-1 text-sm text-muted">{{ t('admin.brand.contact_text') }}</p></div>

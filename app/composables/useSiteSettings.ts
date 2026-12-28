@@ -1,6 +1,7 @@
 export interface SiteSettings {
   brand_name: string
   logo: string | null
+  logo_dark: string | null
   contact_phone: string | null
   contact_whatsapp: string | null
   contact_email: string | null
@@ -24,7 +25,7 @@ export async function useSiteSettings() {
     getCachedData: (key, nuxt) => nuxt.payload.data[key] || nuxt.static.data[key],
   })
   return computed<SiteSettings>(() => data.value?.data || {
-    brand_name: 'TicketKatun', logo: null, contact_phone: null, contact_whatsapp: null, contact_email: null, contact_address: null,
+    brand_name: 'TicketKatun', logo: null, logo_dark: null, contact_phone: null, contact_whatsapp: null, contact_email: null, contact_address: null,
     contact_hours: null, facebook_url: null, instagram_url: null, linkedin_url: null, x_url: null, youtube_url: null, trade_license: null,
     refund_guarantee_bn: '', refund_guarantee_en: '', gateways: ['bkash'], auth: { google_client_id: null, email_otp: true, sms_otp: true },
   })
