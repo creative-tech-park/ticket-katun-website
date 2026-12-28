@@ -5,6 +5,7 @@
  * X-Requested-With header from our own origin (a cross-site form or fetch cannot do both).
  */
 const AUTH_PATH = /^\/api\/v1\/(auth\/|admin\/users\/(customer|user)\/[^/]+\/impersonate$)/
+const TICKET_PHONE = /^\/api\/v1\/public\/verify(-v)?\/[^/?]+\/phone$/
 const CACHEABLE = /^\/api\/v1\/public\/(?!verify)/
 
 export default defineEventHandler(async (event) => {
@@ -26,6 +27,13 @@ export default defineEventHandler(async (event) => {
 
   const headers = upstreamHeaders(event)
   const url = apiOrigin() + path
+
+  // A new browser gets its id with the first phone number it sends (400 days: the longest browsers allow).
+  if (method === 'POST' && TICKET_PHONE.test(path)) {
+    const device = headers['x-tk-device'] || crypto.randomUUID()
+    headers['x-tk-device'] = device
+    setCookie(event, DEVICE_COOKIE, device, { httpOnly: true, sameSite: 'lax', secure: secureCookies(event), path: '/', maxAge: 60 * 60 * 24 * 400 })
+  }
 
   // Public, anonymous reads are served from a short shared cache.
   if (method === 'GET' && CACHEABLE.test(path) && !getHeader(event, 'authorization')) {

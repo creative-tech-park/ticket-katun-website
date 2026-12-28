@@ -10,8 +10,15 @@ const err = ref('')
 const ok = ref('')
 
 // Bulk
-const bulk = reactive({ action: 'activate', ticket_type_id: '', batch_id: '', serial_from: '', serial_to: '' })
+const bulk = reactive({ action: 'activate', ticket_type_id: '', seller_id: '', batch_id: '', serial_from: '', serial_to: '' })
 const preview = ref<any>(null)
+// What was previewed is what gets applied: any change to the form needs a new preview.
+watch(bulk, () => { preview.value = null })
+// Sales people who can be given tickets; one who left the team can still have tickets taken back.
+const members = ref<any[]>([])
+const sellers = computed(() => members.value.filter((m) => m.role !== 'gate_staff' && (m.is_active || bulk.action === 'deactivate')))
+watch(() => bulk.action, () => { bulk.seller_id = '' })
+onMounted(async () => { try { members.value = (await api('/organizer/members')).data } catch (e) { err.value = errorMessage(e, t) } })
 const scope = () => Object.fromEntries(Object.entries(bulk).filter(([, v]) => v !== '' && v !== null))
 async function doPreview() {
   err.value = ''
@@ -93,9 +100,15 @@ const statusTone = (s: string) => (({ active: 'green', used: 'blue', inactive: '
       <h2 class="text-lg font-semibold">{{ t('org.bulk.title') }}</h2>
       <p class="mt-1 text-sm">{{ t('org.bulk.activation_required') }}: <strong>{{ event.settings.offline_activation_required ? t('common.yes') : t('common.no') }}</strong>
         <UiButton size="sm" variant="ghost" @click="toggleActivation">{{ t('org.bulk.toggle') }}</UiButton></p>
-      <form class="mt-3 grid gap-3 sm:grid-cols-3 lg:grid-cols-6" @submit.prevent="doPreview">
+      <form class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" @submit.prevent="doPreview">
         <UiField v-slot="{ id }" :label="t('common.actions')"><select :id="id" v-model="bulk.action" class="field-input"><option value="activate">{{ t('org.activate') }}</option><option value="deactivate">{{ t('org.deactivate') }}</option></select></UiField>
         <UiField v-slot="{ id }" :label="t('verify.type')"><select :id="id" v-model="bulk.ticket_type_id" class="field-input"><option value="">{{ t('common.all') }}</option><option v-for="tt in event.ticket_types" :key="tt.id" :value="tt.id">{{ tx(tt, 'name') }}</option></select></UiField>
+        <UiField v-slot="{ id, describedby }" :label="t('org.bulk.seller')" :hint="t(bulk.action === 'activate' ? 'org.bulk.seller_hint' : 'org.bulk.seller_hint_off')" class="sm:col-span-2">
+          <select :id="id" v-model="bulk.seller_id" class="field-input" :aria-describedby="describedby">
+            <option value="">{{ t(bulk.action === 'activate' ? 'org.bulk.organizer' : 'org.bulk.organizer_all') }}</option>
+            <option v-for="m in sellers" :key="m.id" :value="m.id">{{ m.phone ? m.name + ' (' + m.phone + ')' : m.name }}</option>
+          </select>
+        </UiField>
         <UiField v-slot="{ id }" :label="t('org.batch')"><input :id="id" v-model="bulk.batch_id" type="number" class="field-input" /></UiField>
         <UiField v-slot="{ id }" :label="t('org.serial_from')"><input :id="id" v-model="bulk.serial_from" type="number" min="1" class="field-input" /></UiField>
         <UiField v-slot="{ id }" :label="t('org.serial_to')"><input :id="id" v-model="bulk.serial_to" type="number" min="1" class="field-input" /></UiField>
@@ -103,6 +116,7 @@ const statusTone = (s: string) => (({ active: 'green', used: 'blue', inactive: '
       </form>
       <div v-if="preview" class="mt-3 rounded-lg bg-surface p-3 text-sm">
         <p>{{ t('org.bulk.will_change', { n: preview.will_change }) }} <span v-if="preview.skipped_used">{{ t('org.bulk.skipped_used', { n: preview.skipped_used }) }}</span></p>
+        <p v-if="preview.seller" class="mt-1">{{ t(bulk.action === 'activate' ? 'org.bulk.for_seller' : 'org.bulk.from_seller', { name: preview.seller }) }}</p>
         <UiButton class="mt-2" :variant="bulk.action === 'deactivate' ? 'danger' : 'primary'" :disabled="!preview.will_change" @click="doApply">{{ t('common.confirm') }}</UiButton>
       </div>
     </section>

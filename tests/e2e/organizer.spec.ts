@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { API, confirmPassword, eventBySlug, loginAdmin, loginOwner } from './helpers'
+import { API, confirmPassword, eventBySlug, hydrated, loginAdmin, loginOwner } from './helpers'
 
 test('organizer sees batches and gets a signed, counted PDF download', async ({ page }) => {
   await loginOwner(page)
@@ -109,4 +109,61 @@ test('organizer hides the price of a ticket type and adds an invitation type', a
   page.once('dialog', (d) => d.accept())
   await guest.getByRole('button', { name: 'Delete' }).click()
   await expect(guest).toHaveCount(0)
+})
+
+test('organizer activates a ticket for a sales person; the ticket page asks each phone once for a number', async ({ page, browser, request }) => {
+  const ev = await eventBySlug(request, 'artcell-live-dhaka-2026')
+  const codes = await (await request.get(`${API}/api/v1/dev/e2e-codes?event=${ev.id}&type=Platinum&n=1`)).json()
+  const { serial, path } = codes.data[0] as { serial: number; path: string }
+  await loginOwner(page)
+  await page.goto(`/organizer/events/${ev.id}?tab=manage`)
+  const form = page.locator('form').filter({ has: page.getByLabel('Sales person') })
+  await expect(form.getByLabel('Sales person')).toHaveValue('')
+  await form.getByLabel('Serial from').fill(String(serial))
+  await form.getByLabel('Serial to').fill(String(serial))
+  await expect(form.getByRole('option', { name: /01710-000003/ })).toHaveCount(1)
+  const seller = await form.getByRole('option', { name: /01710-000003/ }).getAttribute('value')
+  await form.getByLabel('Sales person').selectOption(seller!)
+  await form.getByRole('button', { name: 'Preview' }).click()
+  await expect(page.getByText('1 tickets will change.')).toBeVisible()
+  await expect(page.getByText(/They will count as sold by/)).toBeVisible()
+  await page.getByRole('button', { name: 'Confirm' }).click()
+  await confirmPassword(page)
+  await expect(page.getByText(/1 tickets changed/)).toBeVisible()
+
+  const open = async (phone: string) => {
+    const ctx = await browser.newContext()
+    const guest = await ctx.newPage()
+    await guest.goto(path)
+    const ask = guest.getByRole('dialog')
+    await expect(ask.getByRole('heading', { name: 'This ticket is activated' })).toBeVisible()
+    await hydrated(guest)
+    await ask.getByLabel('Enter your phone number').fill('123')
+    await ask.getByRole('button', { name: 'View ticket' }).click()
+    await expect(ask.getByText(/valid Bangladeshi mobile number/)).toBeVisible()
+    await ask.getByLabel('Enter your phone number').fill(phone)
+    await ask.getByRole('button', { name: 'View ticket' }).click()
+    await expect(ask).toHaveCount(0)
+    await expect(guest.getByText(/Seller:/)).toBeVisible()
+    await guest.reload()
+    await expect(guest.getByText(/Seller:/)).toBeVisible()
+    await expect(ask).toHaveCount(0)
+    await ctx.close()
+  }
+  await open('01712345678')
+  await open('01898765432')
+
+  await page.goto(`/organizer/events/${ev.id}?tab=leads`)
+  const row = page.getByRole('row', { name: new RegExp('^' + serial) })
+  await expect(row).toContainText('2 different numbers')
+  await expect(row).toContainText('017*****678')
+  await page.getByRole('button', { name: 'Show full numbers' }).click()
+  await confirmPassword(page)
+  await expect(row).toContainText('01712345678')
+
+  const admin = await browser.newPage()
+  await loginAdmin(admin)
+  await admin.goto('/admin/leads')
+  await admin.getByRole('button', { name: 'Artcell Live Dhaka 2026' }).click()
+  await expect(admin.getByRole('row', { name: new RegExp('^' + serial) })).toContainText('018*****432')
 })

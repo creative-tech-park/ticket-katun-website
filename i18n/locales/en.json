@@ -501,7 +501,8 @@
       "orders": "Orders",
       "reports": "Reports",
       "promos": "Promo codes",
-      "scans": "Scan alerts"
+      "scans": "Scan alerts",
+      "leads": "Customer numbers"
     },
     "submit": "Submit for review / publish",
     "view_public": "View public page",
@@ -685,7 +686,14 @@
       "will_change": "{n} tickets will change.",
       "skipped_used": "{n} used tickets are skipped.",
       "done": "{n} tickets changed. {used} used tickets skipped.",
-      "queued": "Large change queued; it finishes within a few minutes."
+      "queued": "Large change queued; it finishes within a few minutes.",
+      "seller": "Sales person",
+      "organizer": "Organizer",
+      "organizer_all": "Organizer (everyone's tickets)",
+      "seller_hint": "Choose a sales person and the tickets count as their sales.",
+      "seller_hint_off": "Choose a sales person to deactivate only the tickets they sold.",
+      "for_seller": "They will count as sold by {name}. Invitations stay free.",
+      "from_seller": "Only tickets sold by {name}."
     },
     "batch": "Batch #",
     "serial_from": "Serial from",
@@ -845,7 +853,8 @@
       "cms": "Content",
       "settings": "Site settings",
       "audit": "Audit log",
-      "users": "Users"
+      "users": "Users",
+      "leads": "Customer numbers"
     },
     "pending_orgs": "Organizers waiting for approval",
     "pending_events": "Events waiting for review",
@@ -1387,5 +1396,25 @@
     "l4": "obeying the law, and any injury, loss or damage at the event",
     "p3": "As far as the law allows, TicketKatun is not liable for what the organizer or anyone at the event does or fails to do. We remain responsible for our own service: selling the ticket correctly and handling your payment.",
     "p4": "Refunds follow our refund policy."
+  },
+  "ask": {
+    "title": "This ticket is activated",
+    "serial": "ticket No. {n}",
+    "label": "Enter your phone number to view the ticket",
+    "submit": "View ticket",
+    "note": "The organizer and TicketKatun will see this number and may contact you."
+  },
+  "leads": {
+    "title": "Numbers given on the ticket page",
+    "help": "When a printed ticket is activated without the customer's number, its page asks for one the first time each phone opens it. Different numbers on one ticket can mean the ticket was copied or passed on. Entry at the gate does not depend on this.",
+    "search": "Ticket number or full phone number",
+    "show_full": "Show full numbers",
+    "hide_full": "Hide full numbers",
+    "numbers": "Phone numbers",
+    "different": "{n} different numbers",
+    "device": "Device {n}",
+    "empty": "No numbers here yet.",
+    "pick_event": "Choose an event to see its numbers.",
+    "none": "No customer has given a number yet."
   }
 }

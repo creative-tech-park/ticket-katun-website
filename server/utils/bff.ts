@@ -7,6 +7,8 @@ import type { H3Event } from 'h3'
  */
 export const SESSION_COOKIE = 'tk_session'
 export const ADMIN_COOKIE = 'tk_session_admin'
+/** Random id of this browser, set when somebody gives a phone number on a ticket page. */
+export const DEVICE_COOKIE = 'tk_dev'
 
 const FORWARD_REQ = ['content-type', 'x-organization-id', 'x-order-token', 'x-queue-token', 'accept-language', 'user-agent', 'x-request-id']
 const FORWARD_RES = ['content-type', 'content-disposition', 'cache-control', 'x-request-id', 'retry-after', 'x-robots-tag']
@@ -59,6 +61,9 @@ export function upstreamHeaders(event: H3Event): Record<string, string> {
   else if (token) h.authorization = 'Bearer ' + token
   h['x-forwarded-for'] = clientIp(event)
   h['x-forwarded-proto'] = secureCookies(event) ? 'https' : 'http'
+  // Ticket pages: which browser this is, so a phone number is asked for once per device.
+  const device = getCookie(event, DEVICE_COOKIE)
+  if (device && /\/public\/verify/.test(event.path)) h['x-tk-device'] = device
   // Visitor IP for the API's rate limits, signed with the shared secret (ignored by the API without it).
   const secret = String(useRuntimeConfig().bffSecret || '')
   if (secret) {

@@ -19,7 +19,7 @@ const nav = computed<[string, string][]>(() => isAdmin.value
   ? [
       ['admin.nav.overview', '/admin'], ['admin.nav.users', '/admin/users'], ['admin.nav.organizations', '/admin/organizations'], ['admin.nav.events', '/admin/events'],
       ['admin.nav.tickets', '/admin/tickets'], ['admin.nav.orders', '/admin/orders'], ['admin.nav.finance', '/admin/finance'],
-      ['admin.nav.rules', '/admin/rules'], ['admin.nav.fraud', '/admin/fraud'], ['admin.nav.cms', '/admin/cms'],
+      ['admin.nav.rules', '/admin/rules'], ['admin.nav.fraud', '/admin/fraud'], ['admin.nav.leads', '/admin/leads'], ['admin.nav.cms', '/admin/cms'],
       // Managers do not see platform settings (the API refuses them too).
       ...(isSuperAdmin.value ? [['admin.nav.settings', '/admin/settings'] as [string, string]] : []), ['admin.nav.audit', '/admin/audit'], ['account.nav.security', '/admin/security'],
     ]

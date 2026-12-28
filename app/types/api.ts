@@ -70,6 +70,8 @@ export interface VerifyData {
   used_gate: string | null
   sold_via: { type: 'online' | 'seller' | 'organizer'; name?: string | null; phone?: string | null } | null
   buyer_phone_masked: string | null
+  /** Activated without a customer number and not answered on this device yet: sale details are left out. */
+  asks_phone?: boolean
   event: { slug: string; title_bn: string; title_en: string; starts_at: string; status: string; venue: { name: string; city_bn: string | null; city_en: string | null } | null; helpline: string | null; organizer: string }
 }
 

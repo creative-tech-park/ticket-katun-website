@@ -9,8 +9,11 @@ const event = useRequestEvent()
 // SSR: pass the visitor's IP on so per-IP rate limits apply to them, not to the Nuxt server. The browser
 // name is stored only as a hash, to tell one phone from many on the organizer's Scan alerts.
 const fwd = useRequestHeaders(['x-forwarded-for', 'cf-connecting-ip', 'user-agent'])
+// Only this one cookie: which browsers already gave a number for the ticket (HttpOnly, set by our server).
+const device = import.meta.server ? useCookie('tk_dev').value : null
+const path = '/public/verify' + (props.kind === 'v' ? '-v/' : '/') + encodeURIComponent(props.token)
 const { data, error } = await useAsyncData<{ data: VerifyData }>('verify-' + props.kind + props.token.slice(0, 24),
-  () => api('/public/verify' + (props.kind === 'v' ? '-v/' : '/') + encodeURIComponent(props.token), { headers: fwd }))
+  () => api(path, { headers: { ...fwd, ...(device ? { cookie: 'tk_dev=' + device } : {}) } }))
 if (error.value && import.meta.server && event) setResponseStatus(event, 404)
 useHead({ title: t('verify.title') + ' | TicketKatun', meta: [{ name: 'robots', content: 'noindex, nofollow' }, { name: 'referrer', content: 'no-referrer' }] })
 const v = computed(() => data.value?.data)
@@ -24,7 +27,8 @@ const look = computed(() => ({
 </script>
 
 <template>
-  <div class="container-page max-w-xl py-8">
+  <TicketPhoneAsk v-if="v?.asks_phone" :path="path + '/phone'" :ticket="v" @shown="data = { data: $event }" />
+  <div class="container-page max-w-xl py-8" :inert="v?.asks_phone || undefined">
     <div v-if="!v" class="rounded-2xl bg-ink p-6 text-white">
       <UiIcon name="alert" class="size-10" />
       <h1 class="mt-3 text-2xl font-bold">{{ t('verify.invalid') }}</h1>
