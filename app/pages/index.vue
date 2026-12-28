@@ -21,7 +21,7 @@ useSeo(() => ({ title: t('home.title'), description: t('home.meta'), image: hero
 useJsonLd(() => ({
   '@context': 'https://schema.org',
   '@graph': [
-    { '@type': 'Organization', '@id': config.public.siteUrl + '/#org', name: settings.value.brand_name, url: config.public.siteUrl, logo: config.public.siteUrl + '/brand/logo-600.png', contactPoint: { '@type': 'ContactPoint', telephone: settings.value.contact_phone, email: settings.value.contact_email, contactType: 'customer support', areaServed: 'BD' }, sameAs: [settings.value.facebook_url, settings.value.instagram_url, settings.value.linkedin_url, settings.value.x_url, settings.value.youtube_url].filter(Boolean) },
+    { '@type': 'Organization', '@id': config.public.siteUrl + '/#org', name: settings.value.brand_name, url: config.public.siteUrl, logo: settings.value.logo || undefined, contactPoint: { '@type': 'ContactPoint', telephone: settings.value.contact_phone, email: settings.value.contact_email, contactType: 'customer support', areaServed: 'BD' }, sameAs: [settings.value.facebook_url, settings.value.instagram_url, settings.value.linkedin_url, settings.value.x_url, settings.value.youtube_url].filter(Boolean) },
     { '@type': 'WebSite', '@id': config.public.siteUrl + '/#site', url: config.public.siteUrl, name: settings.value.brand_name, inLanguage: ['en', 'bn-BD'],
       potentialAction: { '@type': 'SearchAction', target: { '@type': 'EntryPoint', urlTemplate: config.public.siteUrl + '/events?q={search_term_string}' }, 'query-input': 'required name=search_term_string' } },
   ],

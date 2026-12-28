@@ -235,6 +235,8 @@ V = {
   "admin.brand.logo_light_hint": ("Dark-coloured logo. Shown on white headers, panels and sign-in pages.", "গাঢ় রঙের লোগো। সাদা হেডার, প্যানেল ও সাইন-ইন পেজে দেখায়।"),
   "admin.brand.logo_dark": ("Logo for dark backgrounds", "গাঢ় ব্যাকগ্রাউন্ডের লোগো"),
   "admin.brand.logo_dark_hint": ("Light-coloured logo. Shown on the home page header, footer and ticket view.", "হালকা রঙের লোগো। হোম পেজের হেডার, ফুটার ও টিকিট ভিউতে দেখায়।"),
+  "admin.brand.logo_builtin": ("Nothing uploaded. The brand name is shown as text.", "কিছু আপলোড করা হয়নি। ব্র্যান্ডের নাম লেখা হিসেবে দেখানো হচ্ছে।"),
+  "admin.brand.logo_pdf_unset": ("Nothing uploaded. The light-background logo is used.", "কিছু আপলোড করা হয়নি। হালকা ব্যাকগ্রাউন্ডের লোগো ব্যবহার হচ্ছে।"),
   "admin.brand.logo_pdf": ("Logo for PDFs", "PDF-এর লোগো"),
   "admin.brand.logo_pdf_hint": ("Printed on ticket PDFs, on white paper. If empty, the light-background logo is used.", "টিকিট PDF-এ সাদা কাগজে ছাপা হয়। খালি থাকলে হালকা ব্যাকগ্রাউন্ডের লোগো ব্যবহার হয়।"),
   "admin.brand.contact_title": ("Contact details", "যোগাযোগের তথ্য"),

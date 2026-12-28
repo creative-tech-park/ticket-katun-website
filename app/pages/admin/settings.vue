@@ -110,16 +110,19 @@ async function test(channel: 'email' | 'sms') {
         <p class="mt-1 text-sm text-muted">{{ t('admin.brand.logo_text') }}</p>
         <div class="mt-4 grid gap-6 md:grid-cols-2">
           <div>
-            <ImageUpload endpoint="/admin/branding/logo/light" :label="t('admin.brand.logo_light')" :current="form.logo || '/brand/logo.svg'" :max-size="800" @uploaded="(r) => { form.logo = r.logo; clearNuxtData('site-settings') }" />
+            <ImageUpload endpoint="/admin/branding/logo/light" :label="t('admin.brand.logo_light')" :current="form.logo" :max-size="800" @uploaded="(r) => { form.logo = r.logo; clearNuxtData('site-settings') }" />
             <p class="mt-2 text-xs text-muted">{{ t('admin.brand.logo_light_hint') }}</p>
+            <p v-if="!form.logo" class="mt-1 text-xs font-semibold text-brand-600">{{ t('admin.brand.logo_builtin') }}</p>
           </div>
           <div>
-            <ImageUpload dark endpoint="/admin/branding/logo/dark" :label="t('admin.brand.logo_dark')" :current="form.logo_dark || '/brand/logo-reverse.svg'" :max-size="800" @uploaded="(r) => { form.logo_dark = r.logo; clearNuxtData('site-settings') }" />
+            <ImageUpload dark endpoint="/admin/branding/logo/dark" :label="t('admin.brand.logo_dark')" :current="form.logo_dark" :max-size="800" @uploaded="(r) => { form.logo_dark = r.logo; clearNuxtData('site-settings') }" />
             <p class="mt-2 text-xs text-muted">{{ t('admin.brand.logo_dark_hint') }}</p>
+            <p v-if="!form.logo_dark" class="mt-1 text-xs font-semibold text-brand-600">{{ t('admin.brand.logo_builtin') }}</p>
           </div>
           <div>
-            <ImageUpload endpoint="/admin/branding/logo/pdf" :label="t('admin.brand.logo_pdf')" :current="form.logo_pdf || form.logo || '/brand/logo.svg'" :max-size="800" @uploaded="(r) => (form.logo_pdf = r.logo)" />
+            <ImageUpload endpoint="/admin/branding/logo/pdf" :label="t('admin.brand.logo_pdf')" :current="form.logo_pdf" :max-size="800" @uploaded="(r) => (form.logo_pdf = r.logo)" />
             <p class="mt-2 text-xs text-muted">{{ t('admin.brand.logo_pdf_hint') }}</p>
+            <p v-if="!form.logo_pdf" class="mt-1 text-xs font-semibold text-brand-600">{{ t('admin.brand.logo_pdf_unset') }}</p>
           </div>
         </div>
       </section>

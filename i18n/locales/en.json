@@ -954,6 +954,8 @@
       "logo_light_hint": "Dark-coloured logo. Shown on white headers, panels and sign-in pages.",
       "logo_dark": "Logo for dark backgrounds",
       "logo_dark_hint": "Light-coloured logo. Shown on the home page header, footer and ticket view.",
+      "logo_builtin": "Nothing uploaded. The brand name is shown as text.",
+      "logo_pdf_unset": "Nothing uploaded. The light-background logo is used.",
       "logo_pdf": "Logo for PDFs",
       "logo_pdf_hint": "Printed on ticket PDFs, on white paper. If empty, the light-background logo is used.",
       "contact_title": "Contact details",
