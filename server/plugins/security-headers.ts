@@ -1,5 +1,5 @@
 /**
- * §20.5: HSTS, nonce-based CSP, Referrer-Policy, Permissions-Policy (camera only on /gate),
+ * §20.5: HSTS, nonce-based CSP, Referrer-Policy, Permissions-Policy (camera only on /gate and /sales),
  * X-Content-Type-Options, frame-ancestors 'none'. The nonce is added to every <script> tag Nuxt renders.
  */
 export default defineNitroPlugin((nitro) => {
@@ -21,7 +21,8 @@ export default defineNitroPlugin((nitro) => {
     const api = new URL(c.public.apiBase).origin
     const nonce = event.context.cspNonce as string | undefined
     const path = event.path || '/'
-    const isGate = /^\/(bn\/)?gate(\/|$|\?)/.test(path)
+    // Both scanner PWAs need the camera: /gate (check-in) and /sales (sell printed tickets).
+    const isScanner = /^\/(bn\/)?(gate|sales)(\/|$|\?)/.test(path)
     const csp = [
       "default-src 'self'",
       `script-src 'self'${nonce ? ` 'nonce-${nonce}'` : ''} 'strict-dynamic' https://challenges.cloudflare.com`,
@@ -43,7 +44,7 @@ export default defineNitroPlugin((nitro) => {
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'strict-origin-when-cross-origin',
       'X-Frame-Options': 'DENY',
-      'Permissions-Policy': isGate ? 'camera=(self), microphone=(), geolocation=()' : 'camera=(), microphone=(), geolocation=()',
+      'Permissions-Policy': isScanner ? 'camera=(self), microphone=(), geolocation=()' : 'camera=(), microphone=(), geolocation=()',
       ...(c.public.siteUrl.startsWith('https') ? { 'Strict-Transport-Security': 'max-age=63072000; includeSubDomains; preload' } : {}),
     }
   })
