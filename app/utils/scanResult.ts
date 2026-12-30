@@ -61,6 +61,12 @@ export const toneClasses: Record<Tone, string> = {
   yellow: 'bg-marigold text-black',
 }
 
+/** The name staff gave a scanner phone. Without one the app saved the browser's long name: show only what it is. */
+export function deviceLabel(name: string): string {
+  if (!name.startsWith('Mozilla/')) return name
+  return /iPhone|iPad/.test(name) ? 'iPhone' : /Android/.test(name) ? 'Android' : /Windows/.test(name) ? 'Windows' : 'Mobile'
+}
+
 /** Pull the token out of a scanned QR: raw TK1 token or …/t/{token} URL. */
 export function extractToken(scanned: string): string {
   const s = scanned.trim()

@@ -1,6 +1,12 @@
 /** Bangladesh mobile numbers (mirrors App\Support\Phone on the API). */
 export const BD_LOCAL = /^01[3-9]\d{8}$/
 
+/** Digits only, from any keyboard (a Bangla one types ০-৯), without the country code. */
+export function phoneDigits(input: string): string {
+  const d = input.replace(/[০-৯]/g, (c) => String(c.charCodeAt(0) - 0x09e6)).replace(/\D+/g, '')
+  return d.startsWith('880') ? d.slice(2) : d
+}
+
 export function localPhone(input: string | null | undefined): string | null {
   if (!input) return null
   let d = input.replace(/\D+/g, '')

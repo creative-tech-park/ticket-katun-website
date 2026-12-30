@@ -75,6 +75,15 @@ export interface VerifyData {
   event: { slug: string; title_bn: string; title_en: string; starts_at: string; status: string; venue: { name: string; city_bn: string | null; city_en: string | null } | null; helpline: string | null; organizer: string }
 }
 
+/** Phone numbers of a scanned ticket, always masked. `proof` comes only with a ticket that may enter. */
+export interface GateCustomer {
+  /** true: the customer's own number. false: numbers visitors typed on the ticket page, or none. */
+  known: boolean
+  numbers: string[]
+  more: number
+  proof?: string
+}
+
 export interface OrderSummary {
   code: string
   status: string

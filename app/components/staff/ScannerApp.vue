@@ -154,33 +154,25 @@ async function switchCamera() {
 // ---- results ----------------------------------------------------------------------------
 const result = ref<any>(null)
 const card = computed(() => (result.value ? mapScanResult(result.value.result) : null))
-// Suspicious guest: they say the 5 hidden digits of their phone, the server checks them.
-const hidden = ref('')
-const hiddenResult = ref<null | boolean>(null)
-const hiddenBusy = ref(false)
-async function checkHidden() {
-  if (!result.value?.phone_check || hidden.value.length !== 5) return
-  hiddenBusy.value = true
-  try {
-    hiddenResult.value = (await call<{ match: boolean }>('/gate/phone-check', { phone_check: result.value.phone_check, digits: hidden.value })).match
-  } catch (e) { err.value = errorMessage(e, t) } finally { hiddenBusy.value = false }
-}
-watch(hidden, (v) => { hiddenResult.value = null; if (v.length === 5) checkHidden() })
+const scanNo = ref(0) // a new scan starts with an empty phone box
 let autoHide: ReturnType<typeof setTimeout> | undefined
 
 function show(r: any) {
   result.value = r
-  hidden.value = ''
-  hiddenResult.value = null
+  scanNo.value++
   const c = mapScanResult(r.result)
   beep(c.sound)
   navigator.vibrate?.(c.vibrate)
   paused.value = true
   clearTimeout(autoHide)
-  if (!c.sticky) autoHide = setTimeout(dismiss, 1800)
+  // Entered without the Approve tap: a little longer when there is a customer number to add.
+  if (!c.sticky) autoHide = setTimeout(dismiss, r.customer?.proof && !r.customer.known ? 5000 : 1800)
 }
+/** Somebody is typing on the card: it stays until it is tapped away. */
+const holdCard = () => clearTimeout(autoHide)
 function dismiss() {
   result.value = null
+  err.value = ''
   paused.value = false
   sell.ticket = null
 }
@@ -218,10 +210,17 @@ async function submit(payload: Record<string, any>) {
   }
 }
 
+const selling = computed(() => !!sell.ticket && result.value?.result === 'can_activate')
+/** A tap on the empty part of a card, only when nothing is waiting for an answer. */
+function tapAway() {
+  if (card.value?.sticky && !result.value.scan_session_id && !sell.ticket) dismiss()
+}
+
 const approving = ref(false)
 async function approve() {
   if (!result.value?.scan_session_id) return
   approving.value = true
+  err.value = ''
   try {
     show(await call('/gate/approve', { scan_session_id: result.value.scan_session_id }))
     refreshStats()
@@ -272,12 +271,14 @@ onUnmounted(() => clearInterval(statsTimer))
 
 const usedLine = computed(() => {
   const tk = result.value?.ticket
-  return tk?.used_at ? t('gate.used_at', { time: formatTime(tk.used_at, locale.value), gate: tk.used_gate || '' }) : ''
+  return tk?.used_at ? [formatEventDate(tk.used_at, locale.value), tk.used_gate].filter(Boolean).join(', ') : ''
 })
+/** Numbers visitors typed on the page of a ticket that has no customer number. */
+const pageNumbers = computed<string[]>(() => (result.value?.customer && !result.value.customer.known ? result.value.customer.numbers : []))
 const soldLine = computed(() => {
   const s = result.value?.ticket?.sold_via
   if (!s) return ''
-  return s.type === 'online' ? t('gate.sold_online') : s.type === 'seller' ? t('gate.sold_by', { name: s.name }) : t('verify.sold_organizer')
+  return s.type === 'online' ? t('gate.sold_online') : s.type === 'seller' ? t(s.phone ? 'gate.sold_by_phone' : 'gate.sold_by', { name: s.name || '', phone: s.phone }) : t('verify.sold_organizer')
 })
 </script>
 
@@ -355,48 +356,59 @@ const soldLine = computed(() => {
         <button type="button" class="flex flex-col items-center gap-1 rounded-lg p-2 hover:bg-white/10" @click="changeSelection"><UiIcon name="menu" class="size-6" />{{ t('gate.switch_event') }}</button>
       </nav>
 
-      <!-- Result card -->
-      <div v-if="result && card" class="fixed inset-0 z-40 flex flex-col p-5" :class="toneClasses[card.tone]" role="alertdialog" aria-live="assertive" @click.self="card.sticky && !result.scan_session_id && !sell.ticket ? dismiss() : null">
-        <p class="flex items-start gap-3 text-4xl font-extrabold leading-tight"><UiIcon :name="card.tone === 'green' ? 'check' : card.tone === 'red' ? 'x' : 'alert'" class="mt-1 size-9 shrink-0" />{{ t(card.titleKey) }}</p>
-        <p v-if="result.result === 'already_used' && usedLine" class="mt-2 text-2xl font-bold">{{ usedLine }}</p>
-        <p v-if="result.result === 'wrong_event' && result.ticket_event" class="mt-2 text-2xl font-bold">{{ t('gate.ticket_for', { event: locale === 'bn' && result.ticket_event_bn ? result.ticket_event_bn : result.ticket_event }) }}</p>
-        <p v-if="lastWasManual && card.titleKey === 'gate.result.invalid'" class="mt-3 text-lg">{{ t('gate.manual_invalid_hint', { event: tx(currentEvent, 'title') }) }}</p>
-        <p v-if="result.result === 'suspended' && result.suspend_reason" class="mt-2 text-xl font-bold">{{ result.suspend_reason }}</p>
-        <div v-if="result.watch" class="mt-3 rounded-2xl bg-marigold p-3 text-lg font-bold text-night" role="alert"><UiIcon name="alert" class="mr-1.5 inline size-5 align-[-3px]" />{{ t('gate.watch_title') }}: {{ result.watch }}</div>
-        <p v-if="result.result === 'wrong_gate' && result.right_gates?.length" class="mt-2 flex items-center gap-2 text-2xl font-bold"><UiIcon name="chevron" class="size-6" />{{ t('gate.go_to', { gates: result.right_gates.map((g: any) => g.name).join(', ') }) }}</p>
-        <div v-if="result.ticket" class="mt-4 rounded-2xl bg-black/15 p-4 text-lg">
-          <p class="text-3xl font-bold">No. {{ result.ticket.serial_label }}</p>
-          <p class="font-semibold">{{ tx(result.ticket.ticket_type, 'name') }}</p>
-          <p v-if="soldLine">{{ soldLine }}</p>
-          <p v-if="result.ticket.holder_name" class="font-semibold">{{ result.ticket.holder_name }}</p>
-          <p v-if="result.ticket.holder_phone_masked" class="font-display text-2xl font-bold tracking-wider">{{ result.ticket.holder_phone_masked }}</p>
+      <!-- Result card: the buttons never move, only the part above them would scroll on a very small screen. -->
+      <div v-if="result && card" class="fixed inset-0 z-40 flex flex-col gap-2 pt-[max(0.75rem,env(safe-area-inset-top))] pr-[max(0.75rem,env(safe-area-inset-right))] pb-[max(0.75rem,env(safe-area-inset-bottom))] pl-[max(0.75rem,env(safe-area-inset-left))] tall:gap-3" :class="toneClasses[card.tone]" role="alertdialog" aria-live="assertive" @click.self="tapAway">
+        <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain" @click.self="tapAway">
+          <div class="wide:columns-2 wide:gap-3 *:break-inside-avoid" @click.self="tapAway">
+            <p class="flex items-start gap-2 text-3xl font-extrabold leading-tight short:text-2xl tall:gap-3 tall:text-4xl"><UiIcon :name="card.tone === 'green' ? 'check' : card.tone === 'red' ? 'x' : 'alert'" class="mt-0.5 size-8 shrink-0 short:mt-0 short:size-7 tall:mt-1 tall:size-9" />{{ t(card.titleKey) }}</p>
+            <template v-if="result.result === 'already_used' && usedLine">
+              <p class="mt-1 text-xl font-bold leading-snug tall:text-2xl">{{ t('gate.entered_at', { when: usedLine }) }}</p>
+              <p v-if="result.ticket.used_device" class="text-base tall:text-lg">{{ t('gate.entered_device', { device: deviceLabel(result.ticket.used_device) }) }}</p>
+            </template>
+            <p v-if="result.result === 'wrong_event' && result.ticket_event" class="mt-2 text-2xl font-bold">{{ t('gate.ticket_for', { event: locale === 'bn' && result.ticket_event_bn ? result.ticket_event_bn : result.ticket_event }) }}</p>
+            <p v-if="lastWasManual && card.titleKey === 'gate.result.invalid'" class="mt-2 text-lg">{{ t('gate.manual_invalid_hint', { event: tx(currentEvent, 'title') }) }}</p>
+            <p v-if="result.result === 'suspended' && result.suspend_reason" class="mt-1 text-xl font-bold leading-snug">{{ result.suspend_reason }}</p>
+            <p v-if="result.result === 'wrong_gate' && result.right_gates?.length" class="mt-1 flex items-center gap-2 text-xl font-bold leading-snug tall:text-2xl"><UiIcon name="chevron" class="size-6 shrink-0" />{{ t('gate.go_to', { gates: result.right_gates.map((g: any) => g.name).join(', ') }) }}</p>
+            <div v-if="result.watch" class="mt-2 rounded-xl bg-marigold px-3 py-2 text-base font-bold leading-snug text-night tall:text-lg" role="alert"><UiIcon name="alert" class="mr-1.5 inline size-5 align-[-3px]" />{{ t('gate.watch_title') }}: {{ result.watch }}</div>
+            <div v-if="result.ticket" class="mt-2 rounded-xl bg-black/15 px-3 py-2 text-base leading-snug tall:mt-3 tall:rounded-2xl tall:p-4 tall:text-lg">
+              <p class="flex flex-wrap items-baseline gap-x-3"><span class="text-2xl font-bold tall:text-3xl">No. {{ result.ticket.serial_label }}</span><span class="text-lg font-semibold">{{ tx(result.ticket.ticket_type, 'name') }}</span></p>
+              <p v-if="soldLine">{{ soldLine }}</p>
+              <p v-if="result.result === 'already_used' && result.ticket.activated_at">{{ t('gate.activated_on', { time: formatEventDate(result.ticket.activated_at, locale) }) }}</p>
+              <p v-if="result.ticket.holder_name" class="font-semibold">{{ result.ticket.holder_name }}</p>
+              <template v-if="result.ticket.holder_phone_masked">
+                <p v-if="session?.mode === 'gate' && !result.ticket.holder_name" class="mt-1 text-sm">{{ t('gate.customer_number') }}</p>
+                <p class="font-display text-xl font-bold tracking-wider tall:text-2xl">{{ result.ticket.holder_phone_masked }}</p>
+              </template>
+              <template v-else-if="pageNumbers.length">
+                <p class="mt-1 text-sm">{{ t('gate.page_numbers') }}<span v-if="result.customer.more"> ({{ t('gate.page_numbers_more', { n: result.customer.more }) }})</span></p>
+                <div class="short:flex short:flex-wrap short:gap-x-4">
+                  <p v-for="n in pageNumbers" :key="n" class="font-display text-lg font-bold leading-snug tracking-wider short:text-sm short:tracking-normal tall:text-xl">{{ n }}</p>
+                </div>
+              </template>
+              <p v-else-if="result.customer && result.result === 'already_used'" class="mt-1">{{ t('gate.no_customer') }}</p>
+            </div>
+
+            <!-- Optional: check the guest's phone, or add a missing customer number. -->
+            <StaffGuestPhone v-if="result.customer?.proof" :key="scanNo" class="mt-2 tall:mt-3" :customer="result.customer" :call="call" @focusin="holdCard" @saved="(m: string) => (result.ticket.holder_phone_masked = m)" />
+
+            <!-- Seller sale form; its submit button is in the row below. -->
+            <form v-if="selling" id="sell-form" class="mt-2 space-y-2 rounded-xl bg-white p-3 text-ink short:space-y-1 short:py-2 tall:mt-3 tall:space-y-3 tall:rounded-2xl tall:p-4" @submit.prevent="activate">
+              <UiField v-slot="{ id, describedby }" class="short:[&>[id$=-hint]]:sr-only" :label="t('gate.customer_phone')" :hint="t('gate.customer_phone_hint')" :error="phoneError"><input :id="id" v-model="sell.phone" type="tel" inputmode="numeric" class="field-input text-base short:py-1" required :aria-describedby="describedby" /></UiField>
+              <UiField v-slot="{ id }" :label="t('gate.customer_name')" optional><input :id="id" v-model="sell.name" class="field-input text-base short:py-1" /></UiField>
+              <p v-if="sell.invitation" class="rounded-xl bg-verify-50 px-3 py-2 font-semibold text-verify">{{ t('gate.invitation_note') }}</p>
+              <div v-else class="grid grid-cols-2 gap-2">
+                <UiField v-slot="{ id }" :label="t('gate.sale_method')"><select :id="id" v-model="sell.method" class="field-input text-base short:py-1"><option v-for="m in ['cash', 'bkash', 'nagad', 'card', 'other']" :key="m" :value="m">{{ t('gate.method.' + m) }}</option></select></UiField>
+                <UiField v-slot="{ id }" :label="t('gate.amount')"><input :id="id" v-model.number="sell.amount" type="number" min="0" class="field-input text-base short:py-1" :readonly="!sell.allowDiscount" /></UiField>
+              </div>
+            </form>
+          </div>
         </div>
 
-        <!-- Suspicious guest: check the 5 hidden digits of their phone on the server (§12.3). -->
-        <div v-if="result.phone_check && ['valid_pending', 'approved'].includes(result.result)" class="mt-3 text-base">
-          <p>{{ t('gate.hidden_tip', { masked: result.ticket?.holder_phone_masked || '' }) }}</p>
-          <label class="mt-1 flex flex-wrap items-center gap-2"><span class="sr-only">{{ t('gate.hidden_label') }}</span>
-            <input v-model="hidden" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" class="w-44 rounded-lg px-3 py-2 text-center font-display text-xl tracking-[0.2em] text-ink tabular" :placeholder="t('gate.hidden_label')" @input="hidden = hidden.replace(/\D/g, '').slice(0, 5)" />
-            <UiSpinner v-if="hiddenBusy" class="size-5" />
-            <span v-else-if="hiddenResult === true" class="rounded-lg bg-white px-3 py-1 font-bold text-verify"><UiIcon name="check" class="mr-1 inline size-4 align-[-2px]" />{{ t('gate.hidden_match') }}</span>
-            <span v-else-if="hiddenResult === false" class="rounded-lg bg-white px-3 py-1 font-bold text-bad"><UiIcon name="x" class="mr-1 inline size-4 align-[-2px]" />{{ t('gate.hidden_nomatch') }}</span>
-          </label>
-        </div>
-
-        <!-- Seller sale form -->
-        <form v-if="sell.ticket && result.result === 'can_activate'" class="mt-4 space-y-3 rounded-2xl bg-white p-4 text-ink" @submit.prevent="activate">
-          <UiField v-slot="{ id, describedby }" :label="t('gate.customer_phone')" :hint="t('gate.customer_phone_hint')" :error="phoneError"><input :id="id" v-model="sell.phone" type="tel" inputmode="numeric" class="field-input" required :aria-describedby="describedby" /></UiField>
-          <UiField v-slot="{ id }" :label="t('gate.customer_name')" optional><input :id="id" v-model="sell.name" class="field-input" /></UiField>
-          <p v-if="sell.invitation" class="rounded-xl bg-verify-50 px-3 py-2 font-semibold text-verify">{{ t('gate.invitation_note') }}</p>
-          <UiField v-if="!sell.invitation" v-slot="{ id }" :label="t('gate.sale_method')"><select :id="id" v-model="sell.method" class="field-input"><option v-for="m in ['cash', 'bkash', 'nagad', 'card', 'other']" :key="m" :value="m">{{ t('gate.method.' + m) }}</option></select></UiField>
-          <UiField v-if="!sell.invitation" v-slot="{ id }" :label="t('gate.amount')"><input :id="id" v-model.number="sell.amount" type="number" min="0" class="field-input" :readonly="!sell.allowDiscount" /></UiField>
-          <UiButton type="submit" size="lg" block :loading="busy" :disabled="!sell.phone || !!phoneError">{{ t(sell.invitation ? 'gate.activate_invitation' : 'gate.activate') }}</UiButton>
-        </form>
-
-        <div class="mt-auto space-y-2 pt-4">
-          <p v-if="result.ticket?.sold_via?.type === 'seller'" class="rounded-xl bg-black/15 px-3 py-2 text-base">{{ t('gate.sold_by_phone', { name: result.ticket.sold_via.name || '', phone: result.ticket.sold_via.phone || '—' }) }}</p>
-          <button v-if="result.result === 'valid_pending'" type="button" class="w-full rounded-2xl bg-white py-6 text-3xl font-extrabold text-verify shadow-lg disabled:opacity-60" :disabled="approving" @click="approve">{{ t('gate.approve') }}</button>
-          <button type="button" class="w-full rounded-2xl border-2 border-current py-4 text-lg font-bold" @click="dismiss">{{ result.result === 'valid_pending' || sell.ticket ? t('common.cancel') : t('gate.tap_to_continue') }}</button>
+        <p v-if="err" class="rounded-xl bg-white px-3 py-2 text-base font-bold leading-snug text-bad" role="alert">{{ err }}</p>
+        <div class="flex shrink-0 gap-2 *:min-h-14 *:rounded-2xl *:font-bold tall:*:min-h-18">
+          <button type="button" class="border-2 border-current px-4 text-lg" :class="result.result !== 'valid_pending' && !selling && 'flex-1'" @click="dismiss">{{ result.result === 'valid_pending' || selling ? t('common.cancel') : t('gate.tap_to_continue') }}</button>
+          <button v-if="result.result === 'valid_pending'" type="button" class="min-w-0 flex-1 bg-white px-2 text-[clamp(1.1rem,6.2vw,1.75rem)] font-extrabold leading-tight text-verify shadow-lg disabled:opacity-60" :disabled="approving" @click="approve">{{ t('gate.approve') }}</button>
+          <UiButton v-else-if="selling" type="submit" form="sell-form" class="min-w-0 flex-1 whitespace-normal! text-lg leading-tight disabled:bg-black/25 disabled:opacity-100 disabled:shadow-none" :loading="busy" :disabled="!sell.phone || !!phoneError">{{ t(sell.invitation ? 'gate.activate_invitation' : 'gate.activate') }}</UiButton>
         </div>
       </div>
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { extractToken, mapScanResult } from '~/utils/scanResult'
+import { deviceLabel, extractToken, mapScanResult } from '~/utils/scanResult'
 
 describe('scanner result mapping (§12.3)', () => {
   it.each([
@@ -29,5 +29,11 @@ describe('scanner result mapping (§12.3)', () => {
     expect(extractToken('https://ticketkatun.com/t/AbC_-123')).toBe('AbC_-123')
     expect(extractToken('https://ticketkatun.com/v/xyz?utm=1')).toBe('xyz')
     expect(extractToken('  rawTokenValue ')).toBe('rawTokenValue')
+  })
+
+  it('names a scanner phone, also when staff left the name empty', () => {
+    expect(deviceLabel('Gate 1 phone')).toBe('Gate 1 phone')
+    expect(deviceLabel('Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML,')).toBe('Android')
+    expect(deviceLabel('Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleW')).toBe('iPhone')
   })
 })

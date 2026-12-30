@@ -50,7 +50,12 @@
       "OTP_EXPIRED": "This code no longer works. Ask for a new one.",
       "OTP_TOO_SOON": "Please wait a moment before asking for another code.",
       "RESET_FAILED": "This reset link is invalid or expired. Ask for a new one.",
-      "TWO_FACTOR_EXPIRED": "This took too long. Log in again."
+      "TWO_FACTOR_EXPIRED": "This took too long. Log in again.",
+      "PHONE_CHECK_EXPIRED": "Too much time has passed. Scan the ticket again.",
+      "PHONE_CHECK_LOCKED": "5 tries used for this ticket. Send the guest to the organizer desk.",
+      "CUSTOMER_KNOWN": "This ticket already has a customer number. Scan it again to see it.",
+      "SCAN_SESSION_EXPIRED": "The scan is more than a minute old. Scan the ticket again.",
+      "SCAN_SESSION_CONSUMED": "This scan was already used. Scan the ticket again."
     }
   },
   "nav": {
@@ -464,14 +469,29 @@
     "customer_phone": "Customer phone",
     "customer_phone_hint": "Required. If the customer won't share it, enter your own number.",
     "customer_name": "Customer name",
-    "hidden_tip": "Suspicious? The ticket shows {masked}. Ask the guest for the 5 hidden digits.",
-    "hidden_label": "5 digits",
     "hidden_match": "Phone matches",
     "hidden_nomatch": "Does NOT match",
     "sold_by_phone": "Sold by {name}, {phone}",
     "watch_title": "Organizer note",
     "invitation_note": "Invitation: free. Do not take any money.",
-    "activate_invitation": "Activate invitation"
+    "activate_invitation": "Activate invitation",
+    "phone_check_title": "Check phone number (optional)",
+    "phone_check_tip": "Ask for the full 11 digit number and type it. The digits stay hidden.",
+    "phone_check_tip_page": "Ask for the number they typed on the ticket page. The digits stay hidden.",
+    "phone_add_title": "Customer's phone (optional)",
+    "phone_add_tip": "This ticket has no customer number. Ask for it, type it and save.",
+    "phone_full": "Full phone number, 11 digits",
+    "phone_clear": "Clear the number",
+    "phone_verify": "Verify",
+    "phone_saved": "Customer saved",
+    "phone_save_this": "Save as customer",
+    "customer_number": "Customer's phone",
+    "page_numbers": "From the ticket page, not verified",
+    "page_numbers_more": "and {n} more",
+    "no_customer": "No customer number was saved for this ticket.",
+    "entered_at": "Entered: {when}",
+    "entered_device": "Scanned with: {device}",
+    "activated_on": "Activated: {time}"
   },
   "org": {
     "dashboard": "Dashboard",
@@ -1406,7 +1426,7 @@
   },
   "leads": {
     "title": "Numbers given on the ticket page",
-    "help": "When a printed ticket is activated without the customer's number, its page asks for one the first time each phone opens it. Different numbers on one ticket can mean the ticket was copied or passed on. Entry at the gate does not depend on this.",
+    "help": "When a printed ticket is activated without the customer's number, its page asks for one the first time each phone opens it. Different numbers on one ticket can mean the ticket was copied or passed on. Gate staff see the numbers with the middle digits hidden. Entry does not depend on them.",
     "search": "Ticket number or full phone number",
     "show_full": "Show full numbers",
     "hide_full": "Hide full numbers",

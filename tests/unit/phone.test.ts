@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isValidBdPhone, localPhone, maskPhone } from '~/utils/phone'
+import { isValidBdPhone, localPhone, maskPhone, phoneDigits } from '~/utils/phone'
 
 describe('phone', () => {
   it.each([
@@ -15,4 +15,11 @@ describe('phone', () => {
     expect(maskPhone('')).toBeNull()
     expect(localPhone('+8801912345678')).toBe('01912345678')
   })
+
+  it.each([
+    ['০১৭১২৩৪৫৬৭৮', '01712345678'],
+    ['+880 1712-345678', '01712345678'],
+    ['017a1', '0171'],
+    ['88', '88'],
+  ])('keeps only the digits of %s', (input, digits) => expect(phoneDigits(input)).toBe(digits))
 })

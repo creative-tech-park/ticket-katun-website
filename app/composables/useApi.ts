@@ -65,7 +65,7 @@ export function usePublicApi<T = any>(key: string, path: string | (() => string)
 
 /** User-facing message for an error, never raw server text for 5xx. */
 /** API error codes with a translated text (`errors.code.*`); anything else shows the API's own message. */
-const TRANSLATED = new Set(['EMAIL_TAKEN', 'PHONE_TAKEN', 'INVALID_PHONE', 'INVALID_EMAIL', 'INVALID_CREDENTIALS', 'INVALID_PASSWORD', 'ACCOUNT_DISABLED', 'OTP_INVALID', 'OTP_EXPIRED', 'OTP_TOO_SOON', 'RESET_FAILED', 'TWO_FACTOR_EXPIRED'])
+const TRANSLATED = new Set(['EMAIL_TAKEN', 'PHONE_TAKEN', 'INVALID_PHONE', 'INVALID_EMAIL', 'INVALID_CREDENTIALS', 'INVALID_PASSWORD', 'ACCOUNT_DISABLED', 'OTP_INVALID', 'OTP_EXPIRED', 'OTP_TOO_SOON', 'RESET_FAILED', 'TWO_FACTOR_EXPIRED', 'PHONE_CHECK_EXPIRED', 'PHONE_CHECK_LOCKED', 'CUSTOMER_KNOWN', 'SCAN_SESSION_EXPIRED', 'SCAN_SESSION_CONSUMED'])
 
 export function errorMessage(e: unknown, t: (k: string) => string): string {
   if (e instanceof ApiError) {
